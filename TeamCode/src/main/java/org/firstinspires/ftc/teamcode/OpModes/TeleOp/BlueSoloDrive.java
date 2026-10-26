@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
-import static org.firstinspires.ftc.teamcode.OpModes.Auto.BlueTwelveArtifact.autoEndPose;
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
@@ -24,6 +22,7 @@ public class BlueSoloDrive extends OpMode {
     public static Follower follower;
     public static Pose resetPose = new Pose(72,72,Math.toRadians(90));
     private PathChain pathChain;
+    private boolean robotCentric = true;
 
     public void init() {
         shooter = new ShooterSubsystem(hardwareMap);
@@ -31,13 +30,15 @@ public class BlueSoloDrive extends OpMode {
 
         telemetry.addData("Status", "Initialized");
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(autoEndPose == null ? new Pose() : autoEndPose);
+        follower.setStartingPose(new Pose (72,72, 0));
         follower.update();
 
         pathChain = follower.pathBuilder() //Lazy Curve Generation
                 .addPath(new Path(new BezierLine(follower::getPose, new Pose(45, 98,0))))
                 .setHeadingInterpolation(HeadingInterpolator.linearFromPoint(follower::getHeading, Math.toRadians(45), 0.8))
                 .build();
+
+        intake.flowerUp();
     }
 
     public void start() {
@@ -45,16 +46,25 @@ public class BlueSoloDrive extends OpMode {
     }
 
     public void loop() {
-        intake.overIntake();
         follower.update();
         shooter.update();
         intake.update();
         shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), true, telemetry);
 
-        follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, true);
+        follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x*0.5, robotCentric);
 
-        if(gamepad1.rightBumperWasPressed()) {
-            shooter.driftAdjust();
+        if(gamepad1.yWasPressed()) {
+            if(!robotCentric) {
+                robotCentric = true;
+            } else {
+                robotCentric = false;
+            }
+        }
+
+        if(gamepad1.dpadUpWasPressed()) {
+            intake.flowerUp();
+        } else if(gamepad1.dpadDownWasPressed()) {
+            intake.flowerDown();
         }
 
         if(gamepad1.xWasPressed()) {
@@ -65,8 +75,8 @@ public class BlueSoloDrive extends OpMode {
             intake.reverse();
         }
 
-        if(gamepad1.a) {
-                intake.kickSequence();
+        if(gamepad1.right_trigger > 0.05) {
+            intake.transferStart();
         }
 
         if(gamepad1.right_stick_button) {
@@ -76,14 +86,6 @@ public class BlueSoloDrive extends OpMode {
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
-        telemetry.addData("Flywheel Error: ", shooter.getVelError());
-        telemetry.addData("Flywheel Position: ", shooter.getVel());
-        telemetry.addData("Turret Position: ", shooter.getPos());
-        telemetry.addData("Turret Angle: ", shooter.getTurretAngle());
         telemetry.update();
-    }
-
-    public void stop() {
-        autoEndPose = follower.getPose();
     }
 }

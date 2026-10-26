@@ -30,7 +30,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-import static org.firstinspires.ftc.teamcode.OpModes.Auto.RedTwelveArtifact.autoEndPose;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.follower.Follower;
@@ -163,7 +162,7 @@ public class Drive extends OpMode {
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(autoEndPose == null ? new Pose() : autoEndPose);
+        follower.setStartingPose(new Pose (72, 72, 0));
         follower.update();
 
         pathChain = follower.pathBuilder() //Lazy Curve Generation

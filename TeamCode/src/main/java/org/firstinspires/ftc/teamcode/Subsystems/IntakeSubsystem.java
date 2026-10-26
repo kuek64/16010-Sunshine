@@ -20,20 +20,37 @@ public class IntakeSubsystem {
         INTAKE, STOP, REVERSE, TRANSFER
     }
     public IntakeState istate;
-    public TransferState tstate;
     public Timer tTimer;
     private DcMotorEx intake;
     private DcMotorEx transfer;
-    public static double intakeWaitTime = 0.1;
-    public static double gateWaitTime = 0.25;
+    private Servo gate;
+    private Servo flower;
+    private Servo light;
+    private DistanceSensor dsensor;
+    private int tState = -1;
+    public static double transferWaitTime = 1;
+    public static double gateWaitTime = 0.2;
+    public static double gateOpen = 0.36;
+    public static double gateClosed = 0.53;
+    public static double intakePower = 0.5;
+    public static double transferPower = 0.5;
+    public static double flower_Up = 0.85;
+    public static double flower_Down = 0.63;
+    public static double distanceThreshold = 5;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        light = hardwareMap.get(Servo.class, "light");
+        dsensor = hardwareMap.get(DistanceSensor.class, "sensor");
+
+        gate = hardwareMap.get(Servo.class, "gate");
+        flower = hardwareMap.get(Servo.class, "flower");
 
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        intake.setDirection(DcMotorSimple.Direction.FORWARD);
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
         tTimer = new Timer();
@@ -46,15 +63,20 @@ public class IntakeSubsystem {
     public void intakeState() {
         if(istate == IntakeState.INTAKE) {
             intake.setPower(1);
+            transfer.setPower(0);
             istate = IntakeState.INTAKE;
         } else if(istate == IntakeState.STOP) {
             intake.setPower(0);
+            transfer.setPower(0);
             istate = IntakeState.STOP;
         } else if(istate == IntakeState.REVERSE) {
             intake.setPower(-1);
+            transfer.setPower(-1);
             istate = IntakeState.REVERSE;
         } else if(istate == IntakeState.TRANSFER) {
-            intake.setPower(0.7);
+            intake.setPower(intakePower);
+            transfer.setPower(transferPower);
+            istate = IntakeState.TRANSFER;
         }
     }
 
@@ -68,6 +90,14 @@ public class IntakeSubsystem {
         } else {
             intake();
             istate = IntakeState.INTAKE;
+        }
+    }
+
+    public void intakeDetect() {
+        if(dsensor.getDistance(DistanceUnit.CM) < distanceThreshold) {
+            light.setPosition(0.5);
+        } else {
+            light.setPosition(0.279);
         }
     }
 
@@ -90,43 +120,40 @@ public class IntakeSubsystem {
     public void transfer() {
         setIntakeState(IntakeState.TRANSFER);
     }
-    public void kickSequenceTeleOp() {
-        if (tState == -1) {
-            kickerSeriesStart();
-        }
+    public void flowerDown() {
+        flower.setPosition(flower_Down);
     }
 
-    public void kickerSeriesStart() {
-        setKickState(0);
+    public void flowerUp() {
+        flower.setPosition(flower_Up);
+    }
+    public void transferStart() {
+        setTransferState(0);
     }
 
-    public void setKickState(int state) {
+    public void setTransferState(int state) {
         tState = state;
         tTimer.resetTimer();
     }
 
-    public void kickSeries() {
+    public void transferSeries() {
         switch (tState) {
             case 0:
                 stop();
-                setKickState(1);
+                gate.setPosition(gateOpen);
+                setTransferState(1);
                 break;
             case 1:
-                if (tTimer.getElapsedTimeSeconds() > 0) {
-
-                    setKickState(2);
+                if (tTimer.getElapsedTimeSeconds() > gateWaitTime) {
+                    transfer();
+                    setTransferState(2);
                 }
                 break;
             case 2:
-                if (tTimer.getElapsedTimeSeconds() > setWaitTime) {
-                    set();
-                    setKickState(3);
-                }
-                break;
-            case 3:
-                if (tTimer.getElapsedTimeSeconds() > intakeWaitTime) {
+                if (tTimer.getElapsedTimeSeconds() > transferWaitTime) {
                     intake();
-                    setKickState(-1);
+                    gate.setPosition(gateClosed);
+                    setTransferState(-1);
                 }
                 break;
             case -1:
@@ -137,5 +164,7 @@ public class IntakeSubsystem {
 
     public void update() {
         intakeState();
+        transferSeries();
+        intakeDetect();
     }
 }

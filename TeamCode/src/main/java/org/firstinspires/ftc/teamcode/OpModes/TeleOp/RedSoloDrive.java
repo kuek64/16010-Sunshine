@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
-import static org.firstinspires.ftc.teamcode.OpModes.Auto.RedTwelveArtifact.autoEndPose;
-
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -22,8 +22,11 @@ public class RedSoloDrive extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
     public static Follower follower;
-    public static Pose resetPose = new Pose(72,72,Math.toRadians(90));
+    public static Pose resetPose = new Pose(8,60,Math.toRadians(0));
+    public static double vel;
     private PathChain pathChain;
+    private TelemetryManager teleM;
+    private boolean robotCentric = true;
 
     public void init() {
         shooter = new ShooterSubsystem(hardwareMap);
@@ -31,13 +34,17 @@ public class RedSoloDrive extends OpMode {
 
         telemetry.addData("Status", "Initialized");
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(autoEndPose == null ? new Pose() : autoEndPose);
+        follower.setStartingPose(new Pose(8, 60, 0));
         follower.update();
+
+        teleM = PanelsTelemetry.INSTANCE.getTelemetry();
 
         pathChain = follower.pathBuilder() //Lazy Curve Generation
                 .addPath(new Path(new BezierLine(follower::getPose, new Pose(45, 98,0))))
                 .setHeadingInterpolation(HeadingInterpolator.linearFromPoint(follower::getHeading, Math.toRadians(45), 0.8))
                 .build();
+
+        intake.flowerUp();
     }
 
     public void start() {
@@ -45,24 +52,39 @@ public class RedSoloDrive extends OpMode {
     }
 
     public void loop() {
-        intake.overIntake();
         follower.update();
         shooter.update();
         intake.update();
         shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), false, telemetry);
 
-        follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, false);
+        follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x*0.5, robotCentric);
 
-        if(gamepad1.xWasPressed()) {
+        vel = shooter.getVel();
+
+        if(gamepad1.yWasPressed()) {
+            if(!robotCentric) {
+                robotCentric = true;
+            } else {
+                robotCentric = false;
+            }
+        }
+
+        if(gamepad2.dpadUpWasPressed()) {
+            intake.flowerUp();
+        } else if(gamepad2.dpadDownWasPressed()) {
+            intake.flowerDown();
+        }
+
+        if(gamepad2.aWasPressed()) {
             intake.switchIntake();
         }
 
-        if(gamepad1.bWasPressed()) {
+        if(gamepad2.bWasPressed()) {
             intake.reverse();
         }
 
-        if(gamepad1.a) {
-            intake.kickSequence();
+        if(gamepad1.right_trigger > 0.05) {
+            intake.transferStart();
         }
 
         if(gamepad1.right_stick_button) {
@@ -72,13 +94,8 @@ public class RedSoloDrive extends OpMode {
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
-        telemetry.addData("Turret Pos: ", shooter.getPos());
-        telemetry.addData("Intake Current: ", intake.getCurrent());
-        telemetry.addData("Shooter Error: ", shooter.getVelError());
+        telemetry.addData("Flywheel Velocity: ", shooter.getVel());
         telemetry.update();
-    }
-
-    public void stop() {
-        autoEndPose = follower.getPose();
+        teleM.update(telemetry);
     }
 }
