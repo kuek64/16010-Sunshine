@@ -20,7 +20,7 @@ public class BlueSoloDrive extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
     public static Follower follower;
-    public static Pose resetPose = new Pose(72,72,Math.toRadians(90));
+    public static Pose resetPose = new Pose(136,84,Math.toRadians(90));
     private PathChain pathChain;
     private boolean robotCentric = true;
 
@@ -30,7 +30,7 @@ public class BlueSoloDrive extends OpMode {
 
         telemetry.addData("Status", "Initialized");
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose (72,72, 0));
+        follower.setStartingPose(new Pose (136,84, 0));
         follower.update();
 
         pathChain = follower.pathBuilder() //Lazy Curve Generation

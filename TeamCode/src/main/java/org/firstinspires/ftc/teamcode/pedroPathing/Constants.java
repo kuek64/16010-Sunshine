@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.pedroPathing;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.control.FilteredPIDFCoefficients;
 import com.pedropathing.control.PIDFCoefficients;
+import com.pedropathing.control.PredictiveBrakingCoefficients;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
@@ -18,18 +19,16 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @Configurable
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .forwardZeroPowerAcceleration(-43)
-            .lateralZeroPowerAcceleration(-68)
+            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(.15, .128979921, .001524484))
+            .forwardZeroPowerAcceleration(-21)
+            .lateralZeroPowerAcceleration(-50)
             .mass(10.43)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.3,0,0.03,0.01))
-            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.3,0,0.03,0.001))
-            .headingPIDFCoefficients(new PIDFCoefficients(1.5,0,0.1,0.01))
-            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(2,0,0.08,0.01))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.025,0,0.00001,0.6,0.01))
-            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.02,0,0.000005,0.6,0.01));
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.2,0,0.02,0))
+            .headingPIDFCoefficients(new PIDFCoefficients(1,0,0.1,0))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.025,0,0.00001,0.6,0));
 
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.9925, 100, 2, 1);
+    public static PathConstraints pathConstraints = new PathConstraints(0.975, 99, 0.25, 0.25);
 
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
@@ -40,7 +39,7 @@ public class Constants {
     }
 
     public static MecanumConstants driveConstants = new MecanumConstants()
-            .maxPower(1)
+            .maxPower(1) // Width: 13.25" | Length: 16.5" | Flower Down Length: 20"
             .rightFrontMotorName("rf")
             .rightRearMotorName("rb")
             .leftRearMotorName("lb")
@@ -50,8 +49,8 @@ public class Constants {
             .rightFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .useBrakeModeInTeleOp(true)
-            .yVelocity(55)
-            .xVelocity(68.57945);
+            .yVelocity(70)
+            .xVelocity(82);
 
 
     public static PinpointConstants localizerConstants = new PinpointConstants()

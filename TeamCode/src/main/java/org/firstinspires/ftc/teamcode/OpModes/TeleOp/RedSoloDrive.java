@@ -34,7 +34,7 @@ public class RedSoloDrive extends OpMode {
 
         telemetry.addData("Status", "Initialized");
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose(8, 60, 0));
+        follower.setStartingPose(new Pose(18, 112, 0));
         follower.update();
 
         teleM = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -69,17 +69,17 @@ public class RedSoloDrive extends OpMode {
             }
         }
 
-        if(gamepad2.dpadUpWasPressed()) {
+        if(gamepad1.dpadUpWasPressed()) {
             intake.flowerUp();
-        } else if(gamepad2.dpadDownWasPressed()) {
+        } else if(gamepad1.dpadDownWasPressed()) {
             intake.flowerDown();
         }
 
-        if(gamepad2.aWasPressed()) {
+        if(gamepad1.xWasPressed()) {
             intake.switchIntake();
         }
 
-        if(gamepad2.bWasPressed()) {
+        if(gamepad1.bWasPressed()) {
             intake.reverse();
         }
 
@@ -95,6 +95,9 @@ public class RedSoloDrive extends OpMode {
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
         telemetry.addData("Flywheel Velocity: ", shooter.getVel());
+        telemetry.addData("Intake Current: ", intake.GetIntCurrent());
+        telemetry.addData("Transfer Current: ", intake.GetTransferCurrent());
+        telemetry.addData("Shooter Current: ", shooter.GetShooterCurrent());
         telemetry.update();
         teleM.update(telemetry);
     }

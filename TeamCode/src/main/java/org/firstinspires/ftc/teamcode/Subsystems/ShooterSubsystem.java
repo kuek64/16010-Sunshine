@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 import java.util.List;
 
@@ -24,10 +25,10 @@ import java.util.List;
 public class ShooterSubsystem {
     public static double turretOffsetY = 0;
     public static double turretOffsetX  = -3;
-    public static double fIntercept = 2070;
+    public static double fIntercept = 1970;
     public static double blueGoalX = 83;
     public static double goalY1 = 60;
-    public static double redGoalX  = 60;
+    public static double redGoalX  = 62;
     public static double goalY2  = 84;
     private DcMotorEx flywheel1 = null;
     private DcMotorEx flywheel2 = null;
@@ -36,7 +37,7 @@ public class ShooterSubsystem {
     private Servo rightAdjust = null;
     private Servo leftAdjust = null;
     private RGBLight light = null;
-    public static double fSlope = 1;
+    public static double fSlope = 2;
     public static int pos = 0;
     public static int vel = 0;
     public static double P = 0.003;
@@ -125,11 +126,11 @@ public class ShooterSubsystem {
             angleToGoal += 360;
         }
 
-        targetAngleDeg = Math.max(0, Math.min(1, (0.5 + (angleToGoal / 360.0))));
+        targetAngleDeg = Math.max(0, Math.min(1, (0.5 + (angleToGoal / 355.0))));
 
         double distance = Math.hypot(goalX - x, goalY - y);
 
-        vel = (int) (fIntercept);
+        vel = (int) (fIntercept + distance*fSlope);
 
         flywheel1.setPower(PVSController(P, V, S, threshold, vel, getVel()));
         flywheel2.setPower(PVSController(P, V, S, threshold, vel, getVel()));
@@ -139,6 +140,9 @@ public class ShooterSubsystem {
 
     public double getVel() {
         return flywheel2.getVelocity();
+    }
+    public double GetShooterCurrent() {
+        return flywheel2.getCurrent(CurrentUnit.AMPS);
     }
     public double getPos() {
         return targetAngleDeg;

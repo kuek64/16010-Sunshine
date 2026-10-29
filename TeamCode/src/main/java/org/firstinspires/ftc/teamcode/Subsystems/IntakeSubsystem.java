@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.util.Timer;
-import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -10,7 +9,6 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
@@ -56,8 +54,12 @@ public class IntakeSubsystem {
         tTimer = new Timer();
     }
 
-    public double getCurrent() {
+    public double GetIntCurrent() {
         return intake.getCurrent(CurrentUnit.AMPS);
+    }
+
+    public double GetTransferCurrent() {
+        return transfer.getCurrent(CurrentUnit.AMPS);
     }
 
     public void intakeState() {
@@ -91,6 +93,10 @@ public class IntakeSubsystem {
             intake();
             istate = IntakeState.INTAKE;
         }
+    }
+    public double getIntCurrent() {
+        return intake.getCurrent(CurrentUnit.AMPS);
+
     }
 
     public void intakeDetect() {
@@ -166,5 +172,6 @@ public class IntakeSubsystem {
         intakeState();
         transferSeries();
         intakeDetect();
+
     }
 }
