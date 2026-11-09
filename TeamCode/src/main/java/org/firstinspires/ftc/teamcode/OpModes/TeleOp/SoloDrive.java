@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -15,13 +17,15 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Configurable
-@TeleOp (name = "Blue Solo", group = "TeleOp")
-public class BlueSoloDrive extends OpMode {
+@TeleOp (name = "Solo", group = "TeleOp")
+public class SoloDrive extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
     public static Follower follower;
-    public static Pose resetPose = new Pose(136,84,Math.toRadians(90));
+    public static Pose resetPose = new Pose(11,60,Math.toRadians(0));
+    public static double vel;
     private PathChain pathChain;
+    private TelemetryManager teleM;
     private boolean robotCentric = true;
 
     public void init() {
@@ -30,8 +34,10 @@ public class BlueSoloDrive extends OpMode {
 
         telemetry.addData("Status", "Initialized");
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(new Pose (136,84, 0));
+        follower.setStartingPose(new Pose(18, 112, 0));
         follower.update();
+
+        teleM = PanelsTelemetry.INSTANCE.getTelemetry();
 
         pathChain = follower.pathBuilder() //Lazy Curve Generation
                 .addPath(new Path(new BezierLine(follower::getPose, new Pose(45, 98,0))))
@@ -49,9 +55,10 @@ public class BlueSoloDrive extends OpMode {
         follower.update();
         shooter.update();
         intake.update();
-        shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), true, telemetry);
 
         follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x*0.5, robotCentric);
+
+        vel = shooter.getVel();
 
         if(gamepad1.yWasPressed()) {
             if(!robotCentric) {
@@ -61,10 +68,16 @@ public class BlueSoloDrive extends OpMode {
             }
         }
 
-        if(gamepad1.dpadUpWasPressed()) {
-            intake.flowerUp();
-        } else if(gamepad1.dpadDownWasPressed()) {
-            intake.flowerDown();
+        if(intake.getDistance() < 5) {
+            gamepad1.setLedColor(0, 1, 0, 100);
+        } else if(gamepad1.right_trigger > 0.05) {
+            gamepad1.setLedColor(0, 0, 1, 1100);
+        } else {
+            gamepad1.setLedColor(1, 0, 1, 100);
+        }
+
+        if(gamepad1.leftBumperWasPressed()) {
+            intake.switchFlower();
         }
 
         if(gamepad1.xWasPressed()) {
@@ -73,6 +86,12 @@ public class BlueSoloDrive extends OpMode {
 
         if(gamepad1.bWasPressed()) {
             intake.reverse();
+        }
+
+        if(intake.isTransferActive()) {
+            shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), telemetry);
+        } else {
+            shooter.alignTurret(64, 9, Math.toRadians(90), 0, 0, telemetry);
         }
 
         if(gamepad1.right_trigger > 0.05) {
@@ -86,6 +105,11 @@ public class BlueSoloDrive extends OpMode {
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
+        telemetry.addData("Flywheel Velocity: ", shooter.getVel());
+        telemetry.addData("Intake Current: ", intake.GetIntCurrent());
+        telemetry.addData("Transfer Current: ", intake.GetTransferCurrent());
+        telemetry.addData("Shooter Current: ", shooter.GetShooterCurrent());
         telemetry.update();
+        teleM.update(telemetry);
     }
 }

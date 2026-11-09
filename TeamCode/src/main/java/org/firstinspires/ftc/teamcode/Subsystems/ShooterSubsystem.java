@@ -25,53 +25,38 @@ import java.util.List;
 public class ShooterSubsystem {
     public static double turretOffsetY = 0;
     public static double turretOffsetX  = -3;
-    public static double fIntercept = 1970;
-    public static double blueGoalX = 83;
-    public static double goalY1 = 60;
-    public static double redGoalX  = 62;
-    public static double goalY2  = 84;
-    private DcMotorEx flywheel1 = null;
+    public static double fIntercept = 1780;
+    public static double goalY1 = 52;
+    public static double goalX  = 60;
+    public static double goalY2  = 82;
     private DcMotorEx flywheel2 = null;
     private Servo turretLeft = null;
     private Servo turretRight = null;
-    private Servo rightAdjust = null;
-    private Servo leftAdjust = null;
     private RGBLight light = null;
-    public static double fSlope = 2;
+    public static double fSlope = 6;
     public static int pos = 0;
     public static int vel = 0;
     public static double P = 0.003;
     public static double V = 0.00032;
     public static double S = 0.05;
     public static int threshold = 80;
-    public static double adjust = 0.4;
+    public static double timeFlight = 0.8;
     public static double targetAngleDeg;
     public static double angleToGoal;
 
     public ShooterSubsystem(HardwareMap hardwareMap) {
-        flywheel1 = hardwareMap.get(DcMotorEx.class, "flywheel1");
         flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
         turretLeft = hardwareMap.get(Servo.class, "leftTurret");
         turretRight = hardwareMap.get(Servo.class, "rightTurret");
-        rightAdjust = hardwareMap.get(Servo.class, "rightAdjust");
-        leftAdjust = hardwareMap.get(Servo.class, "leftAdjust");
 
-        flywheel1.setDirection(DcMotor.Direction.FORWARD);
         flywheel2.setDirection(DcMotor.Direction.FORWARD);
         turretRight.setDirection(Servo.Direction.REVERSE);
         turretLeft.setDirection(Servo.Direction.FORWARD);
-        rightAdjust.setDirection(Servo.Direction.FORWARD);
-        leftAdjust.setDirection(Servo.Direction.REVERSE);
     }
 
     public void setTurretPosition(double pos) {
         turretLeft.setPosition(pos);
         turretRight.setPosition(pos);
-    }
-
-    public void setAdjustableHoodPosition(double pos) {
-        rightAdjust.setPosition(pos);
-        leftAdjust.setPosition(pos);
     }
 
     public static double PVSController(double kP, double Kv, double kS, double threshold, double target, double current) {
@@ -88,10 +73,11 @@ public class ShooterSubsystem {
     public void update() {
     }
 
-    public void alignTurret(double x, double y, double heading, boolean blue, Telemetry telemetry) {
+    public void alignTurret(double x, double y, double heading, double xvelocity, double yvelocity, Telemetry telemetry) {
+
         double headingDeg = Math.toDegrees(heading);
 
-        // Account for the turret's position relative to the robot center
+        // Account for turret position relative to robot center
         double cos = Math.cos(heading);
         double sin = Math.sin(heading);
 
@@ -102,17 +88,26 @@ public class ShooterSubsystem {
         y += rotY;
 
         // Select goal
-        double goalX = blue ? blueGoalX : redGoalX;
         double goalY;
 
-        if(y < 72) {
+        if (y < 72) {
             goalY = goalY1;
         } else {
             goalY = goalY2;
         }
 
-        // Calculate angle to goal in field coordinates
-        angleToGoal = Math.toDegrees(Math.atan2(goalY - y, goalX - x));
+        // Calculate distance to goal
+        double distance = Math.hypot(goalX - x, goalY - y);
+
+        // Estimate projectile flight time
+        double flightTime = timeFlight;
+
+        // Predict robot position when projectile reaches goal
+        double predictedX = x + xvelocity * flightTime;
+        double predictedY = y + yvelocity * flightTime;
+
+        // Calculate compensated angle to goal
+        angleToGoal = Math.toDegrees(Math.atan2(goalY - predictedY, goalX - predictedX));
 
         // Convert field angle to robot-relative angle
         angleToGoal -= headingDeg;
@@ -126,17 +121,16 @@ public class ShooterSubsystem {
             angleToGoal += 360;
         }
 
-        targetAngleDeg = Math.max(0, Math.min(1, (0.5 + (angleToGoal / 355.0))));
+        targetAngleDeg = Math.max(0, Math.min(1, (0.49 + (angleToGoal / 355.0))));
 
-        double distance = Math.hypot(goalX - x, goalY - y);
+        vel = (int) (fIntercept + (distance * fSlope));
 
-        vel = (int) (fIntercept + distance*fSlope);
-
-        flywheel1.setPower(PVSController(P, V, S, threshold, vel, getVel()));
         flywheel2.setPower(PVSController(P, V, S, threshold, vel, getVel()));
+
         setTurretPosition(targetAngleDeg);
-        setAdjustableHoodPosition(adjust);
     }
+
+
 
     public double getVel() {
         return flywheel2.getVelocity();

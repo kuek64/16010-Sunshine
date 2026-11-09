@@ -17,16 +17,17 @@ import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Configurable
-@TeleOp (name = "Red Dual", group = "TeleOp")
-public class RedDualDrive extends OpMode {
+@TeleOp (name = "Dual", group = "TeleOp")
+public class DualDrive extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
     public static Follower follower;
-    public static Pose resetPose = new Pose(8,60,Math.toRadians(0));
+    public static Pose resetPose = new Pose(11,60,Math.toRadians(0));
     public static double vel;
     private PathChain pathChain;
     private TelemetryManager teleM;
     private boolean robotCentric = true;
+    public static double speed = 1;
 
     public void init() {
         shooter = new ShooterSubsystem(hardwareMap);
@@ -55,9 +56,8 @@ public class RedDualDrive extends OpMode {
         follower.update();
         shooter.update();
         intake.update();
-        shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), false, telemetry);
 
-        follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x*0.5, robotCentric);
+        follower.setTeleOpDrive(-gamepad1.left_stick_y*speed, -gamepad1.left_stick_x*speed, -gamepad1.right_stick_x*0.5*speed, robotCentric);
 
         vel = shooter.getVel();
 
@@ -69,22 +69,43 @@ public class RedDualDrive extends OpMode {
             }
         }
 
+        if(intake.isTransferActive()) {
+            shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), telemetry);
+        } else {
+            shooter.alignTurret(64, 9, Math.toRadians(90), 0, 0, telemetry);
+        }
+
+        if(gamepad1.leftBumperWasPressed()) {
+            speed = 0.5;
+        } else if(gamepad1.rightBumperWasPressed()) {
+            speed = 1;
+        }
+
         if(gamepad2.dpadUpWasPressed()) {
             intake.flowerUp();
         } else if(gamepad2.dpadDownWasPressed()) {
             intake.flowerDown();
         }
 
-        if(gamepad2.aWasPressed()) {
+        if(intake.getDistance() < 5) {
+            gamepad1.setLedColor(0, 1, 0, 100);
+        } else if(gamepad1.right_trigger > 0.05) {
+            gamepad1.setLedColor(0, 0, 1, 1100);
+        } else {
+            gamepad1.setLedColor(1, 0, 1, 100);
+        }
+
+        if(gamepad1.xWasPressed()) {
             intake.switchIntake();
         }
 
-        if(gamepad2.bWasPressed()) {
+        if(gamepad1.bWasPressed()) {
             intake.reverse();
         }
 
         if(gamepad1.right_trigger > 0.05) {
             intake.transferStart();
+
         }
 
         if(gamepad1.right_stick_button) {

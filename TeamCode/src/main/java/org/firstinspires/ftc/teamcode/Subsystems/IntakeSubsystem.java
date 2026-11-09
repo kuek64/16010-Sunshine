@@ -17,7 +17,12 @@ public class IntakeSubsystem {
     public enum IntakeState {
         INTAKE, STOP, REVERSE, TRANSFER
     }
+
+    public enum FlowerState {
+        UP, DOWN
+    }
     public IntakeState istate;
+    public FlowerState fstate;
     public Timer tTimer;
     private DcMotorEx intake;
     private DcMotorEx transfer;
@@ -35,6 +40,7 @@ public class IntakeSubsystem {
     public static double flower_Up = 0.85;
     public static double flower_Down = 0.63;
     public static double distanceThreshold = 5;
+    public static boolean transferActive = false;
 
     public IntakeSubsystem(HardwareMap hardwareMap) {
         intake = hardwareMap.get(DcMotorEx.class, "intake");
@@ -82,6 +88,16 @@ public class IntakeSubsystem {
         }
     }
 
+    public void flowerState() {
+        if(fstate == FlowerState.UP) {
+            flower.setPosition(flower_Up);
+            fstate = FlowerState.UP;
+        } else if(fstate == FlowerState.DOWN) {
+            flower.setPosition(flower_Down);
+            fstate = FlowerState.DOWN;
+        }
+    }
+
     public void switchIntake() {
         if(istate == IntakeState.INTAKE) {
             stop();
@@ -94,9 +110,26 @@ public class IntakeSubsystem {
             istate = IntakeState.INTAKE;
         }
     }
+
+    public void switchFlower() {
+        if(fstate == FlowerState.UP) {
+            flowerDown();
+            fstate = FlowerState.DOWN;
+        } else if(fstate == FlowerState.DOWN) {
+            flowerUp();
+            fstate = FlowerState.UP;
+        } else {
+            flowerUp();
+            fstate = FlowerState.UP;
+        }
+    }
     public double getIntCurrent() {
         return intake.getCurrent(CurrentUnit.AMPS);
 
+    }
+
+    public double getDistance() {
+        return dsensor.getDistance(DistanceUnit.CM);
     }
 
     public void intakeDetect() {
@@ -107,8 +140,15 @@ public class IntakeSubsystem {
         }
     }
 
+    public boolean isTransferActive() {
+        return transferActive;
+    }
+
     public void setIntakeState(IntakeState state) {
         istate = state;
+    }
+    public void setFlowerState(FlowerState state) {
+        fstate = state;
     }
 
     public void intake() {
@@ -127,11 +167,11 @@ public class IntakeSubsystem {
         setIntakeState(IntakeState.TRANSFER);
     }
     public void flowerDown() {
-        flower.setPosition(flower_Down);
+        setFlowerState(FlowerState.DOWN);
     }
 
     public void flowerUp() {
-        flower.setPosition(flower_Up);
+        setFlowerState(FlowerState.UP);
     }
     public void transferStart() {
         setTransferState(0);
@@ -145,6 +185,7 @@ public class IntakeSubsystem {
     public void transferSeries() {
         switch (tState) {
             case 0:
+                transferActive = true;
                 stop();
                 gate.setPosition(gateOpen);
                 setTransferState(1);
@@ -159,6 +200,7 @@ public class IntakeSubsystem {
                 if (tTimer.getElapsedTimeSeconds() > transferWaitTime) {
                     intake();
                     gate.setPosition(gateClosed);
+                    transferActive = false;
                     setTransferState(-1);
                 }
                 break;
@@ -170,6 +212,7 @@ public class IntakeSubsystem {
 
     public void update() {
         intakeState();
+        flowerState();
         transferSeries();
         intakeDetect();
 

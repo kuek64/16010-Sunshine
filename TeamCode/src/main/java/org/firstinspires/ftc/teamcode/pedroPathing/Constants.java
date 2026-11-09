@@ -19,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @Configurable
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(.15, .128979921, .001524484))
+            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(.2, .128979921, .001524484))
             .forwardZeroPowerAcceleration(-21)
             .lateralZeroPowerAcceleration(-50)
             .mass(10.43)
@@ -54,11 +54,11 @@ public class Constants {
 
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
-            .forwardPodY(3.25)
-            .strafePodX(-5)
+            .forwardPodY(-2.8)
+            .strafePodX(-4.89)
             .distanceUnit(DistanceUnit.INCH)
             .hardwareMapName("pinpoint")
             .encoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD)
             .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
-            .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+            .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 }
