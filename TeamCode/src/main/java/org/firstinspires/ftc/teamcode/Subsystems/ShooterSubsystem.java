@@ -24,10 +24,10 @@ import java.util.List;
 @Configurable
 public class ShooterSubsystem {
     public static double turretOffsetY = 0;
-    public static double turretOffsetX  = -3;
+    public static double turretOffsetX  = -1.26;
     public static double fIntercept = 1780;
-    public static double goalY1 = 52;
-    public static double goalX  = 60;
+    public static double goalY1 = 62;
+    public static double goalX  = 59;
     public static double goalY2  = 82;
     private DcMotorEx flywheel2 = null;
     private Servo turretLeft = null;
@@ -74,21 +74,18 @@ public class ShooterSubsystem {
     }
 
     public void alignTurret(double x, double y, double heading, double xvelocity, double yvelocity, Telemetry telemetry) {
-
         double headingDeg = Math.toDegrees(heading);
 
-        // Account for turret position relative to robot center
         double cos = Math.cos(heading);
         double sin = Math.sin(heading);
 
         double rotX = turretOffsetX * cos - turretOffsetY * sin;
         double rotY = turretOffsetX * sin + turretOffsetY * cos;
 
+        double goalY;
+
         x += rotX;
         y += rotY;
-
-        // Select goal
-        double goalY;
 
         if (y < 72) {
             goalY = goalY1;
@@ -96,23 +93,17 @@ public class ShooterSubsystem {
             goalY = goalY2;
         }
 
-        // Calculate distance to goal
         double distance = Math.hypot(goalX - x, goalY - y);
 
-        // Estimate projectile flight time
         double flightTime = timeFlight;
 
-        // Predict robot position when projectile reaches goal
         double predictedX = x + xvelocity * flightTime;
         double predictedY = y + yvelocity * flightTime;
 
-        // Calculate compensated angle to goal
         angleToGoal = Math.toDegrees(Math.atan2(goalY - predictedY, goalX - predictedX));
 
-        // Convert field angle to robot-relative angle
         angleToGoal -= headingDeg;
 
-        // Keep angle between -180 and +180
         while (angleToGoal > 180) {
             angleToGoal -= 360;
         }
@@ -130,14 +121,14 @@ public class ShooterSubsystem {
         setTurretPosition(targetAngleDeg);
     }
 
-
-
     public double getVel() {
         return flywheel2.getVelocity();
     }
+    
     public double GetShooterCurrent() {
         return flywheel2.getCurrent(CurrentUnit.AMPS);
     }
+    
     public double getPos() {
         return targetAngleDeg;
     }
