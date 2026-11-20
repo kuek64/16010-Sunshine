@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
-
+//TWO TIP WHAT
 @Configurable
 @Autonomous(name = "Two Tip", group = "Autonomous")
 public class TwoTipAuto extends OpMode {
@@ -23,24 +23,21 @@ public class TwoTipAuto extends OpMode {
     private Timer pathTimer, opmodeTimer;
 
     private int pathState;
-    private final Pose startPose = new Pose(60, 9.5, Math.toRadians(90));
-    private final Pose cornerIntakeSetupPose = new Pose(16, 24, Math.toRadians(270));
-    private final Pose cornerIntakePose = new Pose(8, 7, Math.toRadians(270));
-    private final Pose flower1SetupPose = new Pose(28, 50, Math.toRadians(180));
-    private final Pose flower1Pose = new Pose(19, 52, Math.toRadians(180));
-    private final Pose flower2SetUpPose = new Pose(48, 122, Math.toRadians(90));
-    private final Pose flower2ScoreSetUpPose = new Pose(54, 100, Math.toRadians(270));
-    private final Pose scorePose = new Pose(64, 136, Math.toRadians(270));
-    private final Pose flower2Pose = new Pose(54, 132, Math.toRadians(90));
+    private final Pose startPose = new Pose(55, 9, Math.toRadians(90));
+    private final Pose cornerIntakeSetupPose = new Pose(8, 24, Math.toRadians(270));
+    private final Pose cornerIntakePose = new Pose(4, 12, Math.toRadians(270));
+    private final Pose flower1SetupPose = new Pose(24, 49.5, Math.toRadians(180));
+    private final Pose flower1Pose = new Pose(14, 49.5, Math.toRadians(180));
+    private final Pose flower2SetUpPose = new Pose(49.5, 120, Math.toRadians(90));
+    private final Pose scorePose = new Pose(37.5, 136, Math.toRadians(270));
+    private final Pose flower2Pose = new Pose(49.5, 131, Math.toRadians(90));
     private final Pose parkPose = new Pose(18, 112, Math.toRadians(0));
 
-    private PathChain flower1SetUpIntake, flower1Intake, flower1Score, flower2SetUpIntake, flower2Intake, flower2Score, cornerIntake, cornerIntakeSetUp, cornerIntakeScore, leave;
 
+    private PathChain flower1SetUpIntake, flower1Intake, flower1Score, flower2SetUpIntake, flower2Intake, flower2Score, cornerIntake, cornerIntakeSetUp, cornerIntakeScore, leave;
     public void buildPaths() {
         flower1SetUpIntake = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, flower2SetUpPose))
-                .setConstantHeadingInterpolation(scorePose.getHeading())
-                .addPath(new BezierLine(flower2SetUpPose, flower1SetupPose))
+                .addPath(new BezierLine(scorePose, flower1SetupPose))
                 .setLinearHeadingInterpolation(scorePose.getHeading(), flower1SetupPose.getHeading())
                 .build();
 
@@ -89,9 +86,7 @@ public class TwoTipAuto extends OpMode {
                 .build();
 
         leave = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, flower2SetUpPose))
-                .setConstantHeadingInterpolation(scorePose.getHeading())
-                .addPath(new BezierLine(flower2SetUpPose, parkPose))
+                .addPath(new BezierLine(scorePose, parkPose))
                 .setLinearHeadingInterpolation(scorePose.getHeading(), parkPose.getHeading())
                 .build();
     }
@@ -158,7 +153,7 @@ public class TwoTipAuto extends OpMode {
                 }
                 break;
             case 97:
-                if(pathTimer.getElapsedTimeSeconds() > 2) {
+                if(pathTimer.getElapsedTimeSeconds() > 2.5) {
                     intake.transferStart();
                     setPathState(7);
                 }
@@ -174,6 +169,7 @@ public class TwoTipAuto extends OpMode {
                 if(pathTimer.getElapsedTimeSeconds() > 1) {
                     follower.setMaxPower(1);
                     follower.followPath(flower2Intake);
+                    intake.flowerDown();
                     setPathState(9);
                 }
                 break;
@@ -233,7 +229,7 @@ public class TwoTipAuto extends OpMode {
         shooter.update();
         intake.update();
         autonomousPathUpdate();
-        shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), telemetry);
+        shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
         telemetry.addData("Path State: ", pathState);
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());

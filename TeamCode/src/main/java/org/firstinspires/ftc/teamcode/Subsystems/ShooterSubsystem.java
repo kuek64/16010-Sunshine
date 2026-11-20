@@ -1,53 +1,41 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import static java.lang.Math.atan;
-
-import com.arcrobotics.ftclib.controller.PIDController;
-import com.arcrobotics.ftclib.controller.PIDFController;
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
+import com.qualcomm.robotcore.hardware.PwmControl;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-
-import java.util.List;
 
 @Configurable
 public class ShooterSubsystem {
     public static double turretOffsetY = 0;
     public static double turretOffsetX  = -1.26;
-    public static double fIntercept = 1780;
-    public static double goalY1 = 62;
+    public static double goalY1 = 52;
     public static double goalX  = 59;
-    public static double goalY2  = 82;
+    public static double goalY2  = 92;
     private DcMotorEx flywheel2 = null;
-    private Servo turretLeft = null;
-    private Servo turretRight = null;
-    private RGBLight light = null;
-    public static double fSlope = 6;
-    public static int pos = 0;
+    private ServoImplEx turretLeft = null;
+    private ServoImplEx turretRight = null;
     public static int vel = 0;
     public static double P = 0.003;
-    public static double V = 0.00032;
+    public static double V = 0.00034;
     public static double S = 0.05;
-    public static int threshold = 80;
-    public static double timeFlight = 0.8;
+    public static int threshold = 300;
+    public static double distance;
     public static double targetAngleDeg;
     public static double angleToGoal;
 
     public ShooterSubsystem(HardwareMap hardwareMap) {
         flywheel2 = hardwareMap.get(DcMotorEx.class, "flywheel2");
-        turretLeft = hardwareMap.get(Servo.class, "leftTurret");
-        turretRight = hardwareMap.get(Servo.class, "rightTurret");
+        turretLeft = hardwareMap.get(ServoImplEx.class, "leftTurret");
+        turretRight = hardwareMap.get(ServoImplEx.class, "rightTurret");
+
+        turretLeft.setPwmRange(new PwmControl.PwmRange(500, 2500));
+        turretRight.setPwmRange(new PwmControl.PwmRange(500, 2500));
 
         flywheel2.setDirection(DcMotor.Direction.FORWARD);
         turretRight.setDirection(Servo.Direction.REVERSE);
@@ -73,7 +61,7 @@ public class ShooterSubsystem {
     public void update() {
     }
 
-    public void alignTurret(double x, double y, double heading, double xvelocity, double yvelocity, Telemetry telemetry) {
+    public void alignTurret(double x, double y, double heading) {
         double headingDeg = Math.toDegrees(heading);
 
         double cos = Math.cos(heading);
@@ -93,14 +81,9 @@ public class ShooterSubsystem {
             goalY = goalY2;
         }
 
-        double distance = Math.hypot(goalX - x, goalY - y);
+        distance = Math.hypot(goalX - x, goalY - y);
 
-        double flightTime = timeFlight;
-
-        double predictedX = x + xvelocity * flightTime;
-        double predictedY = y + yvelocity * flightTime;
-
-        angleToGoal = Math.toDegrees(Math.atan2(goalY - predictedY, goalX - predictedX));
+        angleToGoal = Math.toDegrees(Math.atan2(goalY - y, goalX - x));
 
         angleToGoal -= headingDeg;
 
@@ -112,9 +95,9 @@ public class ShooterSubsystem {
             angleToGoal += 360;
         }
 
-        targetAngleDeg = Math.max(0, Math.min(1, (0.49 + (angleToGoal / 355.0))));
+        targetAngleDeg = Math.max(0, Math.min(1, (0.505 + (angleToGoal / 355.0))));
 
-        vel = (int) (fIntercept + (distance * fSlope));
+        vel = (int) (0.000626653*Math.pow(distance, 4) - 0.144837*Math.pow(distance, 3) + 12.47127*Math.pow(distance, 2) - 463.34524*distance + 8354.66634);
 
         flywheel2.setPower(PVSController(P, V, S, threshold, vel, getVel()));
 
@@ -124,19 +107,15 @@ public class ShooterSubsystem {
     public double getVel() {
         return flywheel2.getVelocity();
     }
-    
+    public double getTarget() {
+        return vel;
+    }
+
     public double GetShooterCurrent() {
         return flywheel2.getCurrent(CurrentUnit.AMPS);
     }
-    
-    public double getPos() {
-        return targetAngleDeg;
-    }
 
-    public double getAngle() {
-        return angleToGoal;
-    }
-
-    public void telemetry() {
+    public double getDistance() {
+        return distance;
     }
 }

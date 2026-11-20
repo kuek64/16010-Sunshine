@@ -23,7 +23,9 @@ public class IntakeSubsystem {
     }
     public IntakeState istate;
     public FlowerState fstate;
+
     public Timer tTimer;
+    public Timer iTimer;
     private DcMotorEx intake;
     private DcMotorEx transfer;
     private Servo gate;
@@ -35,9 +37,9 @@ public class IntakeSubsystem {
     public static double gateWaitTime = 0.2;
     public static double gateOpen = 0.36;
     public static double gateClosed = 0.53;
-    public static double intakePower = 0.5;
-    public static double transferPower = 0.5;
-    public static double flower_Up = 0.85;
+    public static double intakePower = 0.4;
+    public static double transferPower = 0.4;
+    public static double flower_Up = 0.86;
     public static double flower_Down = 0.63;
     public static double distanceThreshold = 5;
     public static boolean transferActive = false;
@@ -58,6 +60,7 @@ public class IntakeSubsystem {
         transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
         tTimer = new Timer();
+        iTimer = new Timer();
     }
 
     public double GetIntCurrent() {
@@ -123,17 +126,13 @@ public class IntakeSubsystem {
             fstate = FlowerState.UP;
         }
     }
-    public double getIntCurrent() {
-        return intake.getCurrent(CurrentUnit.AMPS);
-
-    }
 
     public double getDistance() {
         return dsensor.getDistance(DistanceUnit.CM);
     }
 
     public void intakeDetect() {
-        if(dsensor.getDistance(DistanceUnit.CM) < distanceThreshold) {
+        if((dsensor.getDistance(DistanceUnit.CM) < distanceThreshold)) {
             light.setPosition(0.5);
         } else {
             light.setPosition(0.279);

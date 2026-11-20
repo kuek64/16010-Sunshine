@@ -22,7 +22,7 @@ public class SoloDrive extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
     public static Follower follower;
-    public static Pose resetPose = new Pose(11,60,Math.toRadians(0));
+    public static Pose resetPose = new Pose(38.5,72,Math.toRadians(0));
     public static double vel;
     private PathChain pathChain;
     private TelemetryManager teleM;
@@ -89,9 +89,9 @@ public class SoloDrive extends OpMode {
         }
 
         if(intake.isTransferActive()) {
-            shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), telemetry);
+            shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
         } else {
-            shooter.alignTurret(64, 9, Math.toRadians(90), 0, 0, telemetry);
+            shooter.alignTurret(64, 9, Math.toRadians(90));
         }
 
         if(gamepad1.right_trigger > 0.05) {
@@ -105,10 +105,6 @@ public class SoloDrive extends OpMode {
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
-        telemetry.addData("Flywheel Velocity: ", shooter.getVel());
-        telemetry.addData("Intake Current: ", intake.GetIntCurrent());
-        telemetry.addData("Transfer Current: ", intake.GetTransferCurrent());
-        telemetry.addData("Shooter Current: ", shooter.GetShooterCurrent());
         telemetry.update();
         teleM.update(telemetry);
     }
