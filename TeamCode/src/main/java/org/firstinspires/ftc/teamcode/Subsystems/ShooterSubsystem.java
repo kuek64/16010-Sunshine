@@ -15,7 +15,7 @@ public class ShooterSubsystem {
     public static double turretOffsetY = 0;
     public static double turretOffsetX  = -1.26;
     public static double goalY1 = 52;
-    public static double goalX  = 59;
+    public static double goalX  = 61;
     public static double goalY2  = 92;
     private DcMotorEx flywheel2 = null;
     private ServoImplEx turretLeft = null;
@@ -37,7 +37,7 @@ public class ShooterSubsystem {
         turretLeft.setPwmRange(new PwmControl.PwmRange(500, 2500));
         turretRight.setPwmRange(new PwmControl.PwmRange(500, 2500));
 
-        flywheel2.setDirection(DcMotor.Direction.FORWARD);
+        flywheel2.setDirection(DcMotor.Direction.REVERSE);
         turretRight.setDirection(Servo.Direction.REVERSE);
         turretLeft.setDirection(Servo.Direction.FORWARD);
     }

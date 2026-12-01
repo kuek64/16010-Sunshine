@@ -118,7 +118,7 @@ public class TwoTipAuto extends OpMode {
                 }
                 break;
             case 3:
-                if(pathTimer.getElapsedTimeSeconds() > 1.5) {
+                if(pathTimer.getElapsedTimeSeconds() > 3) {
                     follower.setMaxPower(1);
                     follower.followPath(cornerIntakeScore);
                     setPathState(4);
@@ -176,7 +176,7 @@ public class TwoTipAuto extends OpMode {
             case 9:
                 if(pathTimer.getElapsedTimeSeconds() > 2) {
                     follower.followPath(flower2Score);
-                    setPathState(10);
+                    setPathState(11);
                 }
                 break;
             case 10:

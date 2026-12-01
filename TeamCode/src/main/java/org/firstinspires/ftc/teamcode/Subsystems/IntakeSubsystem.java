@@ -37,8 +37,8 @@ public class IntakeSubsystem {
     public static double gateWaitTime = 0.2;
     public static double gateOpen = 0.36;
     public static double gateClosed = 0.53;
-    public static double intakePower = 0.4;
-    public static double transferPower = 0.4;
+    public static double intakePower = 0.5;
+    public static double transferPower = 0.5;
     public static double flower_Up = 0.86;
     public static double flower_Down = 0.63;
     public static double distanceThreshold = 5;
