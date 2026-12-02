@@ -105,6 +105,8 @@ public class SoloDrive extends OpMode {
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
         telemetry.addData("Heading: ", follower.getPose().getHeading());
+        telemetry.addData("Flywheel Velocity: ", shooter.getVel());
+        telemetry.addData("Flywheel Target: ", shooter.getTarget());
         telemetry.update();
         teleM.update(telemetry);
     }

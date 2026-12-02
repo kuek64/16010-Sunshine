@@ -34,7 +34,7 @@ public class IntakeSubsystem {
     private DistanceSensor dsensor;
     private int tState = -1;
     public static double transferWaitTime = 1;
-    public static double gateWaitTime = 0.2;
+    public static double gateWaitTime = 0;
     public static double gateOpen = 0.36;
     public static double gateClosed = 0.53;
     public static double intakePower = 0.5;

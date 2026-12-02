@@ -15,13 +15,13 @@ public class ShooterSubsystem {
     public static double turretOffsetY = 0;
     public static double turretOffsetX  = -1.26;
     public static double goalY1 = 52;
-    public static double goalX  = 61;
+    public static double goalX  = 62;
     public static double goalY2  = 92;
     private DcMotorEx flywheel2 = null;
     private ServoImplEx turretLeft = null;
     private ServoImplEx turretRight = null;
     public static int vel = 0;
-    public static double P = 0.003;
+    public static double P = 0.0025;
     public static double V = 0.00034;
     public static double S = 0.05;
     public static int threshold = 300;
@@ -97,7 +97,7 @@ public class ShooterSubsystem {
 
         targetAngleDeg = Math.max(0, Math.min(1, (0.505 + (angleToGoal / 355.0))));
 
-        vel = (int) (0.000626653*Math.pow(distance, 4) - 0.144837*Math.pow(distance, 3) + 12.47127*Math.pow(distance, 2) - 463.34524*distance + 8354.66634);
+        vel = (int) (0.000626653*Math.pow(distance, 4) - 0.144837*Math.pow(distance, 3) + 12.47127*Math.pow(distance, 2) - 463.34524*distance + 8356.66634);
 
         flywheel2.setPower(PVSController(P, V, S, threshold, vel, getVel()));
 
