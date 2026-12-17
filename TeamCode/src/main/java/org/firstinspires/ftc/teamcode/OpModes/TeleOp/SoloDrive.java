@@ -57,6 +57,7 @@ public class SoloDrive extends OpMode {
         intake.update();
 
         follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x*0.5, robotCentric);
+        shooter.alignVelocity(follower.getPose().getX(), follower.getPose().getY());
 
         vel = shooter.getVel();
 
@@ -98,7 +99,7 @@ public class SoloDrive extends OpMode {
             intake.transferStart();
         }
 
-        if(gamepad1.right_stick_button) {
+        if(gamepad1.rightStickButtonWasPressed()) {
             follower.setPose(resetPose);
         }
 
@@ -107,6 +108,7 @@ public class SoloDrive extends OpMode {
         telemetry.addData("Heading: ", follower.getPose().getHeading());
         telemetry.addData("Flywheel Velocity: ", shooter.getVel());
         telemetry.addData("Flywheel Target: ", shooter.getTarget());
+        telemetry.addData("Distance: ", shooter.getDistance());
         telemetry.update();
         teleM.update(telemetry);
     }

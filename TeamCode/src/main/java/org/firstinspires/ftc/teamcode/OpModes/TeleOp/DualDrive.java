@@ -58,6 +58,7 @@ public class DualDrive extends OpMode {
         intake.update();
 
         follower.setTeleOpDrive(-gamepad1.left_stick_y*speed, -gamepad1.left_stick_x*speed, -gamepad1.right_stick_x*0.5*speed, robotCentric);
+        shooter.alignVelocity(follower.getPose().getX(), follower.getPose().getY());
 
         vel = shooter.getVel();
 
@@ -81,6 +82,14 @@ public class DualDrive extends OpMode {
             intake.flowerUp();
         } else if(gamepad2.dpadDownWasPressed()) {
             intake.flowerDown();
+        }
+
+        if(gamepad2.rightBumperWasPressed()) {
+            shooter.goalOffsetRight();
+        }
+
+        if(gamepad2.leftBumperWasPressed()) {
+            shooter.goalOffsetLeft();
         }
 
         if(intake.getDistance() < 5) {

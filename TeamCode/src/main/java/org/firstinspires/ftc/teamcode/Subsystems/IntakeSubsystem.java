@@ -23,7 +23,6 @@ public class IntakeSubsystem {
     }
     public IntakeState istate;
     public FlowerState fstate;
-
     public Timer tTimer;
     public Timer iTimer;
     private DcMotorEx intake;
@@ -33,14 +32,14 @@ public class IntakeSubsystem {
     private Servo light;
     private DistanceSensor dsensor;
     private int tState = -1;
-    public static double transferWaitTime = 1;
-    public static double gateWaitTime = 0;
+    public static double transferWaitTime = 1.25;
+    public static double gateWaitTime = 0.2;
     public static double gateOpen = 0.36;
     public static double gateClosed = 0.53;
-    public static double intakePower = 0.5;
-    public static double transferPower = 0.5;
-    public static double flower_Up = 0.86;
-    public static double flower_Down = 0.63;
+    public static double intakePower = 0.45;
+    public static double transferPower = 0.45;
+    public static double flower_Up = 0.78;
+    public static double flower_Down = 0.59;
     public static double distanceThreshold = 5;
     public static boolean transferActive = false;
 

@@ -8,6 +8,7 @@ import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 
 import org.firstinspires.ftc.teamcode.Subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.ShooterSubsystem;
@@ -20,6 +21,7 @@ public class TwoTipAuto extends OpMode {
     public ShooterSubsystem shooter;
     public IntakeSubsystem intake;
 
+
     private Timer pathTimer, opmodeTimer;
 
     private int pathState;
@@ -27,10 +29,10 @@ public class TwoTipAuto extends OpMode {
     private final Pose cornerIntakeSetupPose = new Pose(8, 24, Math.toRadians(270));
     private final Pose cornerIntakePose = new Pose(4, 12, Math.toRadians(270));
     private final Pose flower1SetupPose = new Pose(24, 49.5, Math.toRadians(180));
-    private final Pose flower1Pose = new Pose(14, 49.5, Math.toRadians(180));
+    private final Pose flower1Pose = new Pose(12, 49.5, Math.toRadians(180));
     private final Pose flower2SetUpPose = new Pose(49.5, 120, Math.toRadians(90));
     private final Pose scorePose = new Pose(37.5, 136, Math.toRadians(270));
-    private final Pose flower2Pose = new Pose(49.5, 131, Math.toRadians(90));
+    private final Pose flower2Pose = new Pose(49.5, 134, Math.toRadians(90));
     private final Pose parkPose = new Pose(18, 112, Math.toRadians(0));
 
 
@@ -95,10 +97,11 @@ public class TwoTipAuto extends OpMode {
         switch (pathState) {
             case 0:
                 intake.stop();
+                shooter.alignTurret(59, 9, Math.toRadians(90));
                 setPathState(1);
                 break;
             case 1:
-                if(pathTimer.getElapsedTimeSeconds() > 1.5) {
+                if(pathTimer.getElapsedTimeSeconds() > 2.25) {
                     intake.transferStart();
                     setPathState(99);
                 }
@@ -118,20 +121,21 @@ public class TwoTipAuto extends OpMode {
                 }
                 break;
             case 3:
-                if(pathTimer.getElapsedTimeSeconds() > 3) {
+                if(pathTimer.getElapsedTimeSeconds() > 1.5) {
                     follower.setMaxPower(1);
                     follower.followPath(cornerIntakeScore);
+                    shooter.alignTurret(40.5, 139, Math.toRadians(270));
                     setPathState(4);
                 }
                 break;
             case 4:
-                if(pathTimer.getElapsedTimeSeconds() > 3.5) {
+                if(pathTimer.getElapsedTimeSeconds() > 3) {
                     intake.transferStart();
                     setPathState(5);
                 }
                 break;
             case 5:
-                if(pathTimer.getElapsedTimeSeconds() > 1) {
+                if(pathTimer.getElapsedTimeSeconds() > 0.75) {
                     follower.setMaxPower(1);
                     follower.followPath(flower1SetUpIntake,true);
                     intake.flowerDown();
@@ -174,9 +178,9 @@ public class TwoTipAuto extends OpMode {
                 }
                 break;
             case 9:
-                if(pathTimer.getElapsedTimeSeconds() > 2) {
+                if(pathTimer.getElapsedTimeSeconds() > 3) {
                     follower.followPath(flower2Score);
-                    setPathState(11);
+                    setPathState(10);
                 }
                 break;
             case 10:
@@ -186,7 +190,7 @@ public class TwoTipAuto extends OpMode {
                 }
                 break;
             case 11:
-                if(pathTimer.getElapsedTimeSeconds() > 1) {
+                if(pathTimer.getElapsedTimeSeconds() > 0.75) {
                     follower.followPath(leave);
                     setPathState(-1);
                 }
@@ -229,7 +233,9 @@ public class TwoTipAuto extends OpMode {
         shooter.update();
         intake.update();
         autonomousPathUpdate();
-        shooter.alignTurret(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
+
+        shooter.alignVelocity(follower.getPose().getX(), follower.getPose().getY());
+
         telemetry.addData("Path State: ", pathState);
         telemetry.addData("X: ", follower.getPose().getX());
         telemetry.addData("Y: ", follower.getPose().getY());
